@@ -1,0 +1,2380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="icon" type="image/svg+xml" href="./assets/favicon.svg"><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ottrica</title>
+
+<!-- ================= EMAILJS CONFIGURATION (single source of truth) =================
+     The booking form emails you through EmailJS. Change these three values and the
+     whole form follows — nothing else in the project needs editing.
+
+     The public key is designed to be exposed in the browser, so it is safe here.
+     Do lock it down in the EmailJS dashboard under Account -> Security by adding
+     your domain to the allow-list, which stops anyone reusing it from elsewhere. -->
+<meta name="emailjs-service-id" content="service_d27ndxg">
+<meta name="emailjs-template-id" content="template_r67241s">
+<meta name="emailjs-public-key" content="LD0Fvj3VhVjbzCnb3">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #ffffff;
+    --ink: #1c1c1c;
+    --ink-soft: #6b6b6b;
+    --card-dark: #232323;
+    --purple: #9b7bf0;
+    --purple-soft: #efeafb;
+    --radius-lg: 34px;
+    --radius-md: 18px;
+    --font: "Familjen Grotesk", system-ui, -apple-system, sans-serif;
+    --section-pad-y: clamp(70px, 9vw, 110px);
+    --grad-grey-down:   linear-gradient(to bottom, #ececec 0%, #f2f2f2 45%, #fafafa 78%, #ffffff 100%);
+    --grad-grey-up:     linear-gradient(to bottom, #ffffff 0%, #fafafa 22%, #f2f2f2 55%, #ececec 100%);
+    --grad-purple-down: linear-gradient(to bottom, #e5ddf8 0%, #eee8fa 45%, #faf8ff 78%, #ffffff 100%);
+    --grad-purple-up:   linear-gradient(to bottom, #ffffff 0%, #faf8ff 22%, #eee8fa 55%, #e5ddf8 100%);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  /* overflow-x on BOTH html and body: mobile browsers ignore it on body alone,
+     letting the page pan sideways into blank space next to the 3D band */
+  html {
+    scroll-behavior: smooth;
+    overflow-x: clip;
+  }
+
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  .container {
+    width: min(1160px, 100% - 48px);
+    margin-inline: auto;
+  }
+
+  video { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+  /* ============ SCROLL REVEAL (generic) ============ */
+  .reveal {
+    opacity: 0;
+    transform: translateY(26px);
+    transition: opacity .8s ease, transform .8s cubic-bezier(.22,.65,.3,1);
+    transition-delay: var(--d, 0s);
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  /* ============ HEADER ============ */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgba(255,255,255,.85);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+
+  /* the header rides the same rails as the gradient container below it, so the
+     logo lines up with the gradient's left edge and the nav with its right edge */
+  header .container {
+    width: calc(100% - 80px);
+    max-width: none;
+  }
+
+  .nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 0;
+  }
+
+  .logo {
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    text-decoration: none;
+    color: var(--ink);
+  }
+
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    list-style: none;
+  }
+
+  .nav-links a {
+    text-decoration: none;
+    color: var(--ink);
+    font-size: 16px;
+    font-weight: 500;
+    opacity: .85;
+    transition: opacity .2s ease;
+  }
+
+  .nav-links a:hover { opacity: 1; }
+
+  /* ============ GRADIENT ZONES (grey -> light purple on hover) ============ */
+  .grad-zone { position: relative; }
+
+  .grad-zone::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    opacity: 0;
+    transition: opacity .55s ease;
+    pointer-events: none;
+  }
+
+  .hero.grad-zone::before     { background: var(--grad-purple-down); }
+  .services.grad-zone::before { background: var(--grad-purple-up); }
+
+  /* hover tint only on devices that actually hover (no sticky state on touch) */
+  @media (hover: hover) and (pointer: fine) {
+    .grad-zone:hover::before { opacity: 1; }
+  }
+  .grad-zone > * { position: relative; z-index: 1; }
+
+  /* ============ HERO ============ */
+  .hero {
+    background: var(--grad-grey-down);
+    border-radius: var(--radius-lg);
+    /* 40px gap between the gradient and the window edge */
+    margin: 10px auto 0;
+    width: calc(100% - 80px);
+    padding: clamp(60px, 8vw, 100px) 24px clamp(100px, 11vw, 150px);
+    text-align: center;
+  }
+
+  .hero h1 {
+    font-size: clamp(34px, 5.4vw, 64px);
+    line-height: 1.08;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    color: #222;
+  }
+
+  /* word-by-word fade-up */
+  .hero h1 .word {
+    display: inline-block;
+    overflow: hidden;
+    vertical-align: bottom;
+    padding-bottom: .1em;
+    margin-bottom: -.1em;
+  }
+
+  .hero h1 .word > span {
+    display: inline-block;
+    transform: translateY(110%);
+    opacity: 0;
+    animation: wordUp .7s cubic-bezier(.22,.65,.3,1) forwards;
+    animation-delay: var(--d);
+  }
+
+  @keyframes wordUp { to { transform: translateY(0); opacity: 1; } }
+
+  .hero .sub {
+    margin: 20px auto 0;
+    max-width: 560px;
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--ink-soft);
+    opacity: 0;
+    animation: fadeUp .8s ease forwards;
+    animation-delay: 1.15s;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ===== arc showreel (video tiles fanned like the reference) ===== */
+  .arc-section {
+    margin-top: -70px;    /* band tucks under the hero's rounded base, below the CTA */
+    position: relative;
+    z-index: 2;
+  }
+
+  /* A true 3D ring: 6 rails x 2 cards = 12 tiles, 30deg apart around a cylinder.
+     The browser does the perspective projection, so the arch curves correctly and
+     tiles can never overlap — the geometry guarantees the spacing. */
+  .arc-carousel {
+    position: relative;
+    width: 100%;                          /* full viewport width, edge to edge */
+    height: var(--arc-stage-h, 460px);
+    overflow: hidden;                     /* clips tiles that swing past the camera */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* the only element that moves — its rotateY spins the whole ring */
+  .arc-rotator {
+    position: relative;
+    width: 100%;
+    height: var(--arc-card-h);
+    transform-style: preserve-3d;
+    transform: perspective(var(--arc-perspective)) rotateY(var(--arc-rot, 0deg));
+    will-change: transform;
+  }
+
+  /* a rail is a diameter of the ring: one card pinned at each end */
+  .arc-rail {
+    position: absolute;
+    top: calc(50% - (var(--arc-card-h) / 2));
+    left: calc(50% - var(--arc-ring-r));
+    width: calc(var(--arc-ring-r) * 2);
+    height: var(--arc-card-h);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transform-style: preserve-3d;
+    transform: rotateY(var(--angle));
+  }
+
+  .arc-card {
+    flex: 0 0 auto;
+    position: relative;
+    width: var(--arc-card-w);
+    height: var(--arc-card-h);
+    border-radius: 22px;
+    overflow: hidden;
+    backface-visibility: hidden;          /* tiles on the far side stay hidden */
+    background: #222;
+    box-shadow: 0 18px 40px rgba(0,0,0,.14);
+    will-change: transform;
+  }
+
+  /* cards sit tangent to the ring — this is what turns the ring into an arch */
+  .arc-rail > .arc-card:first-child { transform: rotateY(90deg); }
+  .arc-rail > .arc-card:last-child  { transform: rotateY(-90deg); }
+
+  /* CTA sits in the hero flow, directly under the subtext */
+  .hero .cta-wrap {
+    margin-top: clamp(28px, 3.2vw, 40px);   /* breathing room under the subtext */
+    text-align: center;
+    position: relative;
+    z-index: 5;                             /* stays above the arc band below */
+    opacity: 0;
+    animation: ctaIn .8s ease forwards;
+    animation-delay: 1.35s;
+  }
+
+  @keyframes ctaIn { to { opacity: 1; } }
+
+  .btn-dark {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: #111;
+    color: #fff;
+    text-decoration: none;
+    font-size: 15px;
+    font-weight: 500;
+    /* breathing room inside the pill, scaled gently so it holds up on any viewport */
+    padding: clamp(15px, 1.3vw, 19px) clamp(28px, 2.6vw, 38px);
+    border-radius: 999px;
+    transition: transform .25s ease, box-shadow .25s ease;
+  }
+
+  .btn-dark:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 28px rgba(0,0,0,.18);
+  }
+
+  .btn-light {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: #fff;
+    color: #111;
+    text-decoration: none;
+    font-size: 15px;
+    font-weight: 600;
+    padding: 13px 26px;
+    border-radius: 999px;
+    transition: transform .25s ease, box-shadow .25s ease;
+  }
+
+  .btn-light:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 26px rgba(0,0,0,.35);
+  }
+
+  /* ============ TAGLINE ============ */
+  .tagline {
+    text-align: center;
+    padding: clamp(60px, 8vw, 100px) 24px 10px;
+  }
+
+  .tagline p {
+    max-width: 780px;
+    margin-inline: auto;
+    font-size: clamp(21px, 2.8vw, 28px);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.4;
+    color: #2e2e2e;
+  }
+
+  /* ============ SECTION HEADINGS ============ */
+  .section-head {
+    text-align: center;
+    padding: clamp(60px, 8vw, 90px) 24px 46px;
+  }
+
+  .section-head h2 {
+    font-size: clamp(30px, 4.2vw, 44px);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    position: relative;
+    display: inline-block;
+  }
+
+  /* soft lavender glow band behind headings, as in the design */
+  .section-head h2::before {
+    content: '';
+    position: absolute;
+    inset: -8px -60px;
+    background: linear-gradient(90deg, transparent, rgba(216,208,245,.42) 22%, rgba(216,208,245,.42) 78%, transparent);
+    filter: blur(2px);
+    z-index: -1;
+  }
+
+  .section-head .sub {
+    margin: 18px auto 0;
+    max-width: 620px;
+    color: var(--ink-soft);
+    font-size: 15.5px;
+    line-height: 1.55;
+  }
+
+  /* ============ SERVICES ============ */
+  .services {
+    background: var(--grad-grey-up);
+    border-radius: var(--radius-lg);
+    width: calc(100% - 80px);
+    margin: 10px auto 0;
+    padding: clamp(50px, 6vw, 80px) 0;
+  }
+
+  .services-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 26px;
+  }
+
+  .service-card {
+    background: var(--card-dark);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    transition: transform .35s ease, box-shadow .35s ease, opacity .8s ease;
+  }
+
+  .service-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 22px 44px rgba(0,0,0,.22);
+  }
+
+  .service-card .thumb {
+    margin: 12px;
+    height: 190px;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #e8e8e8;
+  }
+
+  .service-card .thumb video { transition: transform .6s ease; }
+  .service-card:hover .thumb video { transform: scale(1.06); }
+
+  .service-card .body {
+    position: relative;
+    padding: 10px 18px 22px;
+    flex: 1;
+  }
+
+  .service-card h3 {
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    margin-bottom: 8px;
+    padding-right: 46px;
+  }
+
+  .service-card .desc {
+    font-size: 12.5px;
+    line-height: 1.55;
+    color: rgba(255,255,255,.62);
+  }
+
+  .service-card .arrow {
+    position: absolute;
+    top: 6px;
+    right: 16px;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: #fff;
+    color: #111;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    transition: transform .25s ease;
+  }
+
+  .service-card:hover .arrow { transform: translate(3px, -3px); }
+
+  /* ============ WHY OTTRICA ============ */
+  .why-panel {
+    background: #1b1b1b;
+    border-radius: var(--radius-lg);
+    width: min(1160px, 100% - 48px);
+    margin-inline: auto;
+    padding: clamp(28px, 4vw, 44px);
+    display: grid;
+    grid-template-columns: 1.05fr 1fr;
+    gap: clamp(28px, 4vw, 48px);
+    align-items: center;
+    color: #fff;
+  }
+
+  .why-list { list-style: none; display: grid; gap: 16px; }
+
+  .why-list li {
+    position: relative;
+    padding-left: 22px;
+    font-size: clamp(15px, 1.6vw, 17px);
+    font-weight: 500;
+    color: rgba(255,255,255,.92);
+  }
+
+  .why-list li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: .5em;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--purple);
+  }
+
+  .why-panel .btn-light { margin-top: 30px; }
+
+  .why-media {
+    border-radius: 22px;
+    overflow: hidden;
+    background: #fff;
+    aspect-ratio: 16 / 10.5;
+  }
+
+  /* ============ CLIENTS MARQUEE ============ */
+  .marquee {
+    overflow: hidden;
+    width: 100%;
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
+    mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
+  }
+
+  .marquee-track {
+    display: flex;
+    width: max-content;
+    /* moved by JS (modular rAF loop) — never resets, never leaves a gap */
+    will-change: transform;
+  }
+
+  .client-card {
+    position: relative;
+    width: 250px;
+    height: 330px;
+    border-radius: 22px;
+    overflow: hidden;
+    flex-shrink: 0;
+    background: #2a2a2a;
+    margin-right: 22px; /* spacing via margin (not flex gap) so the -50% loop point stays exact */
+  }
+
+  /* monochrome by default; the card under the cursor comes alive in colour */
+  .client-card video {
+    filter: grayscale(1);
+    transition: filter .45s ease, transform .45s ease;
+  }
+
+  .client-card:hover video {
+    filter: grayscale(0);
+    transform: scale(1.05);
+  }
+
+  .client-card .meta {
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    padding: 18px 18px 16px;
+    background: linear-gradient(to top, rgba(0,0,0,.78), transparent);
+    color: #fff;
+  }
+
+  .client-card .meta .name {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .client-card .meta .role {
+    font-size: 14px;
+    opacity: .8;
+    margin-top: 2px;
+  }
+
+  /* ============ REAL RESULTS ============ */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 22px;
+  }
+
+  .stat-tile {
+    background: var(--purple-soft);
+    border-radius: 20px;
+    text-align: center;
+    padding: 34px 16px 30px;
+    transition: transform .3s ease;
+  }
+
+  .stat-tile:hover { transform: translateY(-4px); }
+
+  .stat-tile .num {
+    font-size: clamp(30px, 3.6vw, 40px);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--purple);
+  }
+
+  .stat-tile .label {
+    margin-top: 8px;
+    font-size: 13.5px;
+    font-weight: 500;
+    color: #3c3c3c;
+  }
+
+  /* ============ FINAL CTA ============ */
+  .final-cta {
+    text-align: center;
+    padding: clamp(70px, 9vw, 110px) 24px 0;
+  }
+
+  .final-cta .cta-wrap { margin-top: 34px; }
+
+  /* ============ FOOTER ============ */
+  footer {
+    background: #161616;
+    color: #fff;
+    /* small margin: with the curve's centre dip this puts ~100px of white
+       between the CTA and the dark edge */
+    margin-top: clamp(30px, 2.5vw, 40px);
+    /* extra top padding so the content clears the curve */
+    padding: clamp(120px, 13vw, 190px) 0 24px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Sweeping concave top edge: a page-coloured ellipse whose bottom corners are
+     fully rounded, so it hangs lowest in the middle and lifts at both sides —
+     carving the dark footer into the curve from the design. */
+  footer::before {
+    content: '';
+    position: absolute;
+    top: -1px;
+    left: -4%;
+    width: 108%;
+    height: clamp(70px, 9vw, 150px);
+    background: var(--bg);
+    border-radius: 0 0 50% 50% / 0 0 100% 100%;
+    pointer-events: none;
+  }
+
+  /* Desktop: a shallower sweep + tiny margin puts ~60px of white between the
+     CTA and the dark edge at the centre (dip + margin ≈ 60). Mobile keeps the
+     deeper curve with its ~100px gap. */
+  @media (min-width: 641px) {
+    footer { margin-top: 8px; }
+    footer::before { height: clamp(46px, 3.4vw, 55px); }
+  }
+
+  .footer-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 40px;
+    flex-wrap: wrap;
+  }
+
+  .footer-brand .logo { color: #fff; font-size: clamp(34px, 4vw, 44px); }
+
+  .footer-brand p {
+    margin-top: 18px;
+    color: rgba(255,255,255,.65);
+    font-size: 14.5px;
+    line-height: 1.55;
+    max-width: 340px;
+  }
+
+  .footer-contact { text-align: right; }
+
+  .footer-contact h4 {
+    font-size: 26px;
+    font-weight: 600;
+    margin-bottom: 14px;
+  }
+
+  .footer-contact a {
+    display: block;
+    color: rgba(255,255,255,.7);
+    text-decoration: none;
+    font-size: 15px;
+    margin-top: 6px;
+    transition: color .2s ease;
+  }
+
+  .footer-contact a:hover { color: #fff; }
+
+  .footer-bottom {
+    margin-top: 60px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: rgba(255,255,255,.4);
+  }
+
+  /* ============ CUSTOM CURSOR ============ */
+  @media (pointer: fine) {
+    * { cursor: none !important; }
+  }
+
+  .cursor {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 22px;
+    height: 22px;
+    border: 1.5px solid #1c1c1c;
+    border-radius: 50%;
+    background: rgba(255,255,255,.06);
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: width .3s ease, height .3s ease,
+                background-color .3s ease, border-color .3s ease;
+    will-change: left, top;
+  }
+
+  /* magnifying zoom-blur lens while hovering any element */
+  .cursor.lens {
+    width: 72px;
+    height: 72px;
+    border-width: 1px;
+    background: rgba(255,255,255,.12);
+    backdrop-filter: blur(2px) saturate(1.2) contrast(1.05);
+    -webkit-backdrop-filter: blur(2px) saturate(1.2) contrast(1.05);
+    box-shadow: inset 0 0 18px rgba(255,255,255,.35);
+  }
+
+  /* light purple while inside a gradient zone */
+  .cursor.tint {
+    border-color: #8f7bd8;
+    background: rgba(185,166,235,.35);
+  }
+
+  @media (pointer: coarse) { .cursor { display: none; } }
+
+  /* hovered text genuinely magnifies under the lens */
+  .zoomable { transition: transform .35s ease; }
+  .text-zoom { transform: scale(1.07); }
+
+  /* ============ RESPONSIVE ============ */
+  @media (max-width: 1000px) {
+    .why-panel { grid-template-columns: 1fr; }
+    .why-media { order: -1; }
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  @media (max-width: 900px) {
+    .services-grid { grid-template-columns: repeat(2, 1fr); }
+    .hero { padding-bottom: 130px; }
+    .arc-section { margin-top: -55px; }
+  }
+
+  @media (max-width: 640px) {
+    .hero, .services { width: calc(100% - 24px); }
+    header .container { width: calc(100% - 24px); } /* stay on the gradient's rails */
+    .nav-links { gap: 16px; font-size: 14px; }
+    .nav-links li:nth-child(n+3):not(:last-child) { display: none; }
+    .services-grid { grid-template-columns: 1fr; }
+    .footer-contact { text-align: left; }
+    .stats-grid { gap: 14px; }
+    .hero { padding-bottom: 110px; }
+    .arc-section { margin-top: -40px; }
+    .client-card { width: 210px; height: 290px; }
+  }
+
+  /* respect reduced motion */
+  @media (prefers-reduced-motion: reduce) {
+    .hero h1 .word > span, .hero .sub, .hero .cta-wrap {
+      animation: none; opacity: 1; transform: none;
+    }
+    .reveal { opacity: 1; transform: none; transition: none; }
+    .text-zoom { transform: none; }
+  }
+
+  .sr-only {
+    position: absolute; width: 1px; height: 1px;
+    padding: 0; margin: -1px; overflow: hidden;
+    clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+  }
+
+  /* ============ LEAD CAPTURE MODAL ============
+     Opened by every booking CTA. Backdrop blurs the page so the form is the
+     only thing in focus (Von Restorff), 4 fields only (Hick's/Miller's Law),
+     and dismissal is always one obvious action away — no dark patterns. */
+  .lead-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    display: grid;
+    place-items: center;
+    padding: 20px;
+    background: rgba(16,16,20,.42);
+    backdrop-filter: blur(10px) saturate(1.1);
+    -webkit-backdrop-filter: blur(10px) saturate(1.1);
+    opacity: 0;
+    transition: opacity .3s ease;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .lead-overlay[hidden] { display: none; }
+  .lead-overlay.open { opacity: 1; }
+
+  /* the custom site cursor is hidden here — a form needs real carets/pointers */
+  .lead-overlay, .lead-overlay * { cursor: auto !important; }
+  .lead-overlay input, .lead-overlay select { cursor: text !important; }
+  .lead-overlay select, .lead-overlay button { cursor: pointer !important; }
+
+  .lead-modal {
+    position: relative;
+    width: min(460px, 100%);
+    margin: auto;
+    background: #fff;
+    border-radius: 26px;
+    padding: clamp(26px, 4.5vw, 38px);
+    box-shadow: 0 30px 80px rgba(0,0,0,.26);
+    opacity: 0;
+    transform: translateY(12px) scale(.97);
+    transition: opacity .28s ease, transform .44s cubic-bezier(.2,.8,.25,1);
+  }
+  .lead-overlay.open .lead-modal { opacity: 1; transform: none; }
+
+  /* 40px hit area — comfortable target on every device (Fitts's Law) */
+  .lead-close {
+    position: absolute;
+    top: 12px; right: 12px;
+    width: 40px; height: 40px;
+    display: grid; place-items: center;
+    border: 0; border-radius: 50%;
+    background: transparent; color: var(--ink-soft);
+    font-size: 15px;
+    transition: background .2s ease, color .2s ease;
+  }
+  .lead-close:hover { background: #f1f1f4; color: var(--ink); }
+  .lead-close:focus-visible { outline: 2px solid var(--purple); outline-offset: 2px; }
+
+  .lead-modal h2 {
+    font-size: clamp(21px, 2.4vw, 25px);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    padding-right: 34px;
+    color: var(--ink);
+  }
+
+  .lead-sub {
+    margin-top: 8px;
+    font-size: 14.5px;
+    line-height: 1.55;
+    color: var(--ink-soft);
+  }
+
+  .lead-form { margin-top: 22px; }
+
+  .lead-field { margin-bottom: 15px; }
+
+  .lead-field label {
+    display: block;
+    font-size: 13.5px;
+    font-weight: 600;
+    margin-bottom: 7px;
+    color: #3a3a3a;
+  }
+
+  .lead-field input,
+  .lead-field select {
+    width: 100%;
+    font-family: inherit;
+    font-size: 15px;              /* 15px+ stops iOS auto-zoom on focus */
+    color: var(--ink);
+    padding: 13px 15px;
+    border: 1.5px solid #e4e4ea;
+    border-radius: 12px;
+    background: #fbfbfc;
+    transition: border-color .18s ease, box-shadow .18s ease, background .18s ease;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  .lead-field select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none'%3E%3Cpath d='M1 1.5 6 6.5l5-5' stroke='%236b6b6b' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 15px center;
+    padding-right: 40px;
+  }
+
+  .lead-field input:focus,
+  .lead-field select:focus {
+    outline: none;
+    background: #fff;
+    border-color: var(--purple);
+    box-shadow: 0 0 0 3px rgba(155,123,240,.16);
+  }
+
+  /* errors are stated calmly, never in an alarming way */
+  .lead-field.invalid input,
+  .lead-field.invalid select { border-color: #d98b86; background: #fffaf9; }
+  .lead-field.invalid input:focus,
+  .lead-field.invalid select:focus { box-shadow: 0 0 0 3px rgba(196,68,60,.12); }
+
+  .lead-err {
+    display: block;
+    font-size: 12.5px;
+    line-height: 1.4;
+    color: #b8443c;
+    margin-top: 6px;
+  }
+  .lead-err:empty { display: none; }
+
+  .lead-submit {
+    width: 100%;
+    margin-top: 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    color: #fff;
+    background: #111;
+    border: 0;
+    border-radius: 999px;
+    padding: 15px 24px;
+    transition: transform .2s ease, box-shadow .2s ease, opacity .2s ease;
+  }
+  .lead-submit:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 12px 26px rgba(0,0,0,.2); }
+  .lead-submit:focus-visible { outline: 2px solid var(--purple); outline-offset: 3px; }
+  .lead-submit:disabled { opacity: .75; }
+
+  .lead-spinner {
+    width: 15px; height: 15px;
+    border: 2px solid rgba(255,255,255,.35);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: leadSpin .7s linear infinite;
+  }
+  @keyframes leadSpin { to { transform: rotate(360deg); } }
+
+  /* quiet reassurance instead of pressure tactics */
+  .lead-privacy {
+    margin-top: 13px;
+    font-size: 12.5px;
+    line-height: 1.5;
+    text-align: center;
+    color: #8a8a92;
+  }
+
+  /* ---------- success state: the "payment complete" moment ---------- */
+  .lead-success { text-align: center; padding: 6px 0 2px; }
+
+  .lead-check {
+    position: relative;
+    width: 82px; height: 82px;
+    margin: 0 auto 20px;
+  }
+  .lead-check svg { width: 100%; height: 100%; display: block; }
+
+  /* expanding ring, like a tap confirmation */
+  .lead-check::after {
+    content: '';
+    position: absolute; inset: 0;
+    border-radius: 50%;
+    border: 2px solid #16a34a;
+    animation: leadRing .9s cubic-bezier(.2,.8,.3,1) .12s forwards;
+    opacity: 0;
+  }
+  @keyframes leadRing {
+    0%   { transform: scale(.75); opacity: .55; }
+    100% { transform: scale(1.75); opacity: 0; }
+  }
+
+  .ck-circle {
+    fill: none; stroke: #16a34a; stroke-width: 3;
+    stroke-dasharray: 151; stroke-dashoffset: 151;
+    animation: leadDraw .5s cubic-bezier(.4,0,.2,1) forwards;
+  }
+  .ck-check {
+    fill: none; stroke: #16a34a; stroke-width: 4;
+    stroke-linecap: round; stroke-linejoin: round;
+    stroke-dasharray: 40; stroke-dashoffset: 40;
+    animation: leadDraw .34s cubic-bezier(.5,0,.3,1) .34s forwards;
+  }
+  @keyframes leadDraw { to { stroke-dashoffset: 0; } }
+
+  .lead-check { animation: leadPop .5s cubic-bezier(.2,1.5,.4,1) both; }
+  @keyframes leadPop {
+    0%   { transform: scale(.6); opacity: 0; }
+    60%  { transform: scale(1.05); }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  .lead-success h2,
+  .lead-success p,
+  .lead-success .lead-done {
+    opacity: 0;
+    animation: leadRise .5s cubic-bezier(.22,.68,.24,1) forwards;
+  }
+  .lead-success h2 { padding-right: 0; animation-delay: .46s; }
+  .lead-success p  { animation-delay: .58s; }
+  .lead-success .lead-done { animation-delay: .7s; }
+  @keyframes leadRise {
+    from { opacity: 0; transform: translateY(9px); }
+    to   { opacity: 1; transform: none; }
+  }
+
+  .lead-done {
+    margin-top: 22px;
+    font-family: inherit;
+    font-size: 14.5px;
+    font-weight: 600;
+    color: var(--ink);
+    background: #f2f2f5;
+    border: 0;
+    border-radius: 999px;
+    padding: 13px 30px;
+    transition: background .2s ease;
+  }
+  .lead-done:hover { background: #e7e7ec; }
+  .lead-done:focus-visible { outline: 2px solid var(--purple); outline-offset: 2px; }
+
+  .lead-alt {
+    display: block;
+    margin-top: 14px;
+    font-size: 13px;
+    color: var(--ink-soft);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .lead-alt:hover { color: var(--ink); }
+
+  /* ---------- slot field: opens the picker, never typed into ---------- */
+  .lead-slot-btn {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-family: inherit;
+    font-size: 15px;
+    color: #9a9aa2;
+    text-align: left;
+    padding: 13px 15px;
+    border: 1.5px solid #e4e4ea;
+    border-radius: 12px;
+    background: #fbfbfc;
+    transition: border-color .18s ease, box-shadow .18s ease, background .18s ease;
+  }
+  .lead-slot-btn.filled { color: var(--ink); font-weight: 500; }
+  .lead-slot-btn:hover { background: #fff; border-color: #d6d6de; }
+  .lead-slot-btn:focus-visible {
+    outline: none; background: #fff;
+    border-color: var(--purple); box-shadow: 0 0 0 3px rgba(155,123,240,.16);
+  }
+  .lead-field.invalid .lead-slot-btn { border-color: #d98b86; background: #fffaf9; }
+  .lead-slot-btn svg { flex: 0 0 auto; color: #9a9aa2; }
+
+  /* ---------- picker screen (slides in over the form, iOS-style push) ---------- */
+  /* Sits in normal flow so the modal card grows to fit it. Absolutely
+     positioning it made the card keep the (shorter) form's height, which spilled
+     the wheels and the Confirm button outside the white box. */
+  .lead-picker {
+    display: flex;
+    flex-direction: column;
+    opacity: 0;
+    transform: translateX(14px);
+    transition: opacity .26s ease, transform .34s cubic-bezier(.2,.8,.25,1);
+  }
+  .lead-picker[hidden] { display: none; }
+  .lead-picker.in { opacity: 1; transform: none; }
+
+  .pk-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .pk-back {
+    width: 34px; height: 34px;
+    display: grid; place-items: center;
+    border: 0; border-radius: 50%;
+    background: transparent; color: var(--ink);
+    transition: background .18s ease;
+  }
+  .pk-back:hover { background: #f1f1f4; }
+  .pk-back:focus-visible { outline: 2px solid var(--purple); outline-offset: 2px; }
+  .pk-title { font-size: 16px; font-weight: 700; letter-spacing: -0.01em; }
+
+  /* ---------- calendar ---------- */
+  .cal-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .cal-month { font-size: 14.5px; font-weight: 600; }
+  .cal-nav { display: flex; gap: 4px; }
+  .cal-nav button {
+    width: 32px; height: 32px;
+    display: grid; place-items: center;
+    border: 0; border-radius: 50%;
+    background: #f4f4f7; color: var(--ink);
+    transition: background .18s ease, opacity .18s ease;
+  }
+  .cal-nav button:hover:not(:disabled) { background: #e8e8ee; }
+  .cal-nav button:disabled { opacity: .35; }
+  .cal-nav button:focus-visible { outline: 2px solid var(--purple); outline-offset: 2px; }
+
+  .cal-dow, .cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 3px;
+  }
+  .cal-dow span {
+    text-align: center;
+    font-size: 11px;
+    font-weight: 600;
+    color: #a0a0a8;
+    padding-bottom: 5px;
+  }
+  .cal-day {
+    aspect-ratio: 1;
+    min-height: 36px;
+    display: grid; place-items: center;
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--ink);
+    border: 0; border-radius: 50%;
+    background: transparent;
+    transition: background .16s ease, color .16s ease, transform .16s ease;
+  }
+  .cal-day:hover:not(:disabled):not(.sel) { background: #f1f1f4; }
+  .cal-day:disabled { color: #cfcfd6; }
+  .cal-day.today { box-shadow: inset 0 0 0 1.5px #d9d9e0; }
+  .cal-day.sel { background: #111; color: #fff; transform: scale(1.04); }
+  .cal-day:focus-visible { outline: 2px solid var(--purple); outline-offset: 1px; }
+  .cal-day.blank { pointer-events: none; }
+
+  /* ---------- iOS drum wheels ---------- */
+  .pk-wheels {
+    display: flex;
+    gap: 10px;
+    margin-top: 16px;
+    align-items: stretch;
+  }
+  .wheel {
+    position: relative;
+    flex: 0 0 auto;              /* a definite height — never flex-collapsed to 0 */
+    height: 170px;
+    overflow: hidden;
+    touch-action: none;          /* we own the drag gesture */
+    user-select: none;
+    -webkit-user-select: none;
+    perspective: 850px;
+  }
+  .wheel:focus-visible { outline: 2px solid var(--purple); outline-offset: 2px; border-radius: 12px; }
+
+  .wheel-list {
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;
+    list-style: none;
+  }
+  .wheel-item {
+    position: absolute;
+    left: 0; right: 0;
+    top: 50%;
+    height: 34px;
+    margin-top: -17px;
+    line-height: 34px;
+    text-align: center;
+    font-size: 14.5px;
+    font-weight: 500;
+    color: var(--ink);
+    backface-visibility: hidden;
+    will-change: transform, opacity;
+  }
+  /* the selected band, like the iOS picker's centre rail */
+  .wheel-band {
+    position: absolute;
+    left: 4px; right: 4px;
+    top: 50%; height: 34px; margin-top: -17px;
+    background: rgba(17,17,17,.05);
+    border-radius: 9px;
+    pointer-events: none;
+  }
+  /* soft fade so items dissolve at the drum's edges */
+  .wheel::before, .wheel::after {
+    content: '';
+    position: absolute; left: 0; right: 0; height: 46px;
+    pointer-events: none; z-index: 2;
+  }
+  .wheel::before { top: 0; background: linear-gradient(#fff 12%, rgba(255,255,255,0)); }
+  .wheel::after { bottom: 0; background: linear-gradient(rgba(255,255,255,0), #fff 88%); }
+
+  .wheel-cap {
+    font-size: 11px;
+    font-weight: 600;
+    color: #a0a0a8;
+    text-align: center;
+    margin-bottom: 4px;
+  }
+  .wheel-col { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  .wheel-col.tz { flex: 1.45; }
+  .wheel-col.tz .wheel-item { font-size: 13px; padding: 0 4px; }
+
+  .pk-confirm {
+    width: 100%;
+    margin-top: 16px;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    color: #fff;
+    background: #111;
+    border: 0; border-radius: 999px;
+    padding: 14px 24px;
+    transition: transform .2s ease, box-shadow .2s ease;
+  }
+  .pk-confirm:hover { transform: translateY(-2px); box-shadow: 0 12px 26px rgba(0,0,0,.2); }
+  .pk-confirm:focus-visible { outline: 2px solid var(--purple); outline-offset: 3px; }
+
+  @media (max-width: 480px) {
+    .lead-overlay { padding: 12px; align-items: end; }
+    .lead-modal { border-radius: 24px; padding: 26px 20px 22px; }
+    .wheel { height: 150px; }
+    .pk-wheels { gap: 6px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .lead-picker { transition: opacity .18s ease; transform: none; }
+    .cal-day.sel { transform: none; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .lead-overlay, .lead-modal { transition: opacity .2s ease; }
+    .lead-modal { transform: none; }
+    .lead-check, .lead-check::after,
+    .ck-circle, .ck-check,
+    .lead-success h2, .lead-success p, .lead-success .lead-done {
+      animation: none !important;
+      opacity: 1;
+      stroke-dashoffset: 0;
+    }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="container nav">
+    <a class="logo" href="#">Ottrica</a>
+    <ul class="nav-links">
+      <li><a href="#work">Work</a></li>
+      <li><a href="#services">Services</a></li>
+      <li><a href="#clients">Clients</a></li>
+      <li><a href="#contacts">Contacts</a></li>
+    </ul>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="hero grad-zone" id="work">
+  <h1 id="heroTitle">Grow Your Personal Brand<br>Without Growing Your Workload</h1>
+  <p class="sub">We help coaches, consultants, and experts generate more leads, build authority, and scale with AI-powered content and automated growth systems.</p>
+  <div class="cta-wrap">
+    <a class="btn-dark" href="#contacts" data-booking-cta aria-haspopup="dialog" aria-label="Book your free strategy call — opens the booking scheduler">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/></svg>
+      Book Your Free Strategy Call
+    </a>
+  </div>
+</section>
+
+<!-- ARC SHOWREEL (video tiles) -->
+<section class="arc-section" aria-label="showreel carousel">
+  <div class="arc-carousel" id="arcCarousel"></div>
+</section>
+
+<!-- TAGLINE -->
+<div class="tagline reveal">
+  <p>We help coaches grow their brand, audience, and business, without the guesswork.</p>
+</div>
+
+<!-- SERVICES -->
+<section id="services">
+  <div class="section-head reveal" style="padding-bottom:34px">
+    <h2>Our Services</h2>
+  </div>
+
+  <div class="services grad-zone">
+    <div class="container">
+      <div class="services-grid" id="servicesGrid"></div>
+    </div>
+  </div>
+</section>
+
+<!-- WHY OTTRICA -->
+<section id="why">
+  <div class="section-head reveal">
+    <h2>Why Ottrica?</h2>
+    <p class="sub">AI is only powerful when it solves real business problems.</p>
+  </div>
+
+  <div class="why-panel reveal">
+    <div class="why-copy">
+      <ul class="why-list">
+        <li>Personalized strategy—not generic templates</li>
+        <li>Content designed to convert, not just go viral</li>
+        <li>AI automation that actually saves time</li>
+        <li>Data-driven growth decisions</li>
+        <li>End-to-end execution under one team</li>
+      </ul>
+      <a class="btn-light" href="#contacts" data-booking-cta aria-haspopup="dialog" aria-label="Connect with us — opens the booking scheduler">Connect with us</a>
+    </div>
+    <div class="why-media">
+      <video src="assets/why-rocket.mp4" autoplay muted loop playsinline preload="metadata"></video>
+    </div>
+  </div>
+</section>
+
+<!-- CLIENTS -->
+<section id="clients">
+  <div class="section-head reveal">
+    <h2>Trusted by Coaches, Consultants &amp; Industry Experts</h2>
+    <p class="sub">Helping personal brands build authority, attract premium clients, and scale faster with AI-powered systems.</p>
+  </div>
+
+  <div class="marquee reveal" aria-label="clients scrolling">
+    <div class="marquee-track" id="marqueeTrack"></div>
+  </div>
+</section>
+
+<!-- REAL RESULTS -->
+<section id="results">
+  <div class="section-head reveal">
+    <h2>Real Results</h2>
+    <p class="sub">The numbers behind the brands we&rsquo;ve helped scale with confidence.</p>
+  </div>
+
+  <div class="container">
+    <div class="stats-grid">
+      <div class="stat-tile reveal" style="--d:0s"><div class="num" data-count="120" data-suffix="M+">120M+</div><div class="label">Content Views Generated</div></div>
+      <div class="stat-tile reveal" style="--d:.1s"><div class="num" data-count="450" data-suffix="+">450+</div><div class="label">Campaigns Delivered</div></div>
+      <div class="stat-tile reveal" style="--d:.2s"><div class="num" data-count="60" data-suffix="+">60+</div><div class="label">Personal Brands Scaled</div></div>
+      <div class="stat-tile reveal" style="--d:.3s"><div class="num" data-count="4" data-suffix="x">4x</div><div class="label">Average Lead Growth</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- FINAL CTA -->
+<section class="final-cta">
+  <div class="section-head reveal" style="padding:0">
+    <h2>Ready to Scale Your Personal Brand?</h2>
+    <p class="sub">Whether you&rsquo;re building your first audience or scaling an established coaching business, we&rsquo;ll help you create a predictable growth engine.</p>
+  </div>
+  <div class="cta-wrap reveal" style="--d:.15s">
+    <a class="btn-dark" href="#contacts" data-booking-cta aria-haspopup="dialog" aria-label="Book your free strategy call — opens the booking scheduler">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/></svg>
+      Book Your Free Strategy Call
+    </a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer id="contacts">
+  <div class="container">
+    <div class="footer-top reveal">
+      <div class="footer-brand">
+        <a class="logo" href="#">Ottrica</a>
+        <p>Helping coaches and personal brands build authority, attract premium clients, and scale sustainably through AI-powered marketing and automation.</p>
+      </div>
+      <div class="footer-contact">
+        <h4>Contact</h4>
+        <a href="mailto:team@ottrica.com">team@ottrica.com</a>
+        <!-- <a href="https://linkedin.com/company/ottrica" target="_blank" rel="noopener">linkedin.com/Ottrica</a> -->
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>&copy; 2026 Ottrica</span>
+      <span>AI-first Growth Agency</span>
+    </div>
+  </div>
+</footer>
+
+<!-- ================= LEAD CAPTURE MODAL =================
+     Injected once and reused by every booking CTA on the page. -->
+<div class="lead-overlay" id="leadOverlay" hidden>
+  <div class="lead-modal" role="dialog" aria-modal="true"
+       aria-labelledby="leadTitle" aria-describedby="leadSub">
+
+    <button type="button" class="lead-close" id="leadClose" aria-label="Close this form">
+      <svg width="15" height="15" viewBox="0 0 14 14" fill="none" stroke="currentColor"
+           stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+        <path d="M1 1l12 12M13 1L1 13"/>
+      </svg>
+    </button>
+
+    <!-- ---------- panel 1: the form ---------- -->
+    <div id="leadFormPanel">
+      <h2 id="leadTitle">Book your free strategy call</h2>
+      <p class="lead-sub" id="leadSub">Tell us where to reach you and our team will confirm your slot.</p>
+
+      <form class="lead-form" id="leadForm" novalidate>
+        <div class="lead-field">
+          <label for="lfName">Full name</label>
+          <input type="text" id="lfName" name="full_name" autocomplete="name"
+                 enterkeyhint="next" aria-describedby="lfNameErr">
+          <span class="lead-err" id="lfNameErr" role="alert"></span>
+        </div>
+
+        <div class="lead-field">
+          <label for="lfEmail">Email address</label>
+          <input type="email" id="lfEmail" name="email" autocomplete="email"
+                 inputmode="email" enterkeyhint="next" aria-describedby="lfEmailErr">
+          <span class="lead-err" id="lfEmailErr" role="alert"></span>
+        </div>
+
+        <div class="lead-field">
+          <label for="lfPhone">Phone number</label>
+          <input type="tel" id="lfPhone" name="phone" autocomplete="tel"
+                 inputmode="tel" enterkeyhint="next" aria-describedby="lfPhoneErr">
+          <span class="lead-err" id="lfPhoneErr" role="alert"></span>
+        </div>
+
+        <div class="lead-field" id="lfSlotField">
+          <label id="lfSlotLabel">Preferred time to talk</label>
+          <button type="button" class="lead-slot-btn" id="lfSlotBtn"
+                  aria-labelledby="lfSlotLabel lfSlotText" aria-describedby="lfTimeErr"
+                  aria-haspopup="dialog">
+            <span id="lfSlotText">Select a date &amp; time</span>
+            <svg width="12" height="8" viewBox="0 0 12 8" fill="none" stroke="currentColor"
+                 stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M1 1.5 6 6.5l5-5"/></svg>
+          </button>
+          <!-- filled by the picker only — never typed into -->
+          <input type="hidden" id="lfTime" name="preferred_time">
+          <span class="lead-err" id="lfTimeErr" role="alert"></span>
+        </div>
+
+        <button type="submit" class="lead-submit" id="leadSubmit">Book Your Slot</button>
+        <p class="lead-privacy">We&rsquo;ll only use these details to contact you about your call.</p>
+      </form>
+    </div>
+
+    <!-- ---------- slot picker: calendar + iOS drum wheels ---------- -->
+    <div class="lead-picker" id="leadPicker" hidden role="dialog" aria-label="Choose a date and time">
+      <div class="pk-head">
+        <button type="button" class="pk-back" id="pkBack" aria-label="Back to the form">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor"
+               stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M10 3 5 8l5 5"/>
+          </svg>
+        </button>
+        <span class="pk-title">Choose your slot</span>
+      </div>
+
+      <div class="cal-bar">
+        <span class="cal-month" id="pkMonth" aria-live="polite"></span>
+        <span class="cal-nav">
+          <button type="button" id="pkPrev" aria-label="Previous month">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor"
+                 stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg>
+          </button>
+          <button type="button" id="pkNext" aria-label="Next month">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor"
+                 stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg>
+          </button>
+        </span>
+      </div>
+
+      <div class="cal-dow" aria-hidden="true">
+        <span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span>
+      </div>
+      <div class="cal-grid" id="pkGrid" role="grid" aria-label="Choose a day"></div>
+
+      <div class="pk-wheels">
+        <div class="wheel-col">
+          <span class="wheel-cap" id="pkTimeCap">Time</span>
+          <div class="wheel" id="pkTimeWheel" tabindex="0" role="listbox"
+               aria-labelledby="pkTimeCap" aria-describedby="pkWheelHint">
+            <div class="wheel-band" aria-hidden="true"></div>
+            <ul class="wheel-list"></ul>
+          </div>
+        </div>
+        <div class="wheel-col tz">
+          <span class="wheel-cap" id="pkTzCap">Time zone</span>
+          <div class="wheel" id="pkTzWheel" tabindex="0" role="listbox"
+               aria-labelledby="pkTzCap" aria-describedby="pkWheelHint">
+            <div class="wheel-band" aria-hidden="true"></div>
+            <ul class="wheel-list"></ul>
+          </div>
+        </div>
+      </div>
+      <p id="pkWheelHint" class="sr-only">Drag to scroll, or use the up and down arrow keys to change the value.</p>
+
+      <button type="button" class="pk-confirm" id="pkConfirm">Confirm slot</button>
+    </div>
+
+    <!-- ---------- panel 2: confirmation ---------- -->
+    <div class="lead-success" id="leadSuccessPanel" hidden>
+      <div class="lead-check">
+        <svg viewBox="0 0 52 52" aria-hidden="true">
+          <circle class="ck-circle" cx="26" cy="26" r="24"/>
+          <path class="ck-check" d="M15 26.5l7.5 7.5L37.5 19"/>
+        </svg>
+      </div>
+      <h2>Your contact details are submitted.</h2>
+      <p class="lead-sub">Our team will connect with you shortly.</p>
+      <button type="button" class="lead-done" id="leadDone">Done</button>
+    </div>
+
+  </div>
+</div>
+
+<!-- status announcements for screen readers -->
+<p id="leadLive" class="sr-only" role="status" aria-live="polite"></p>
+
+<script>
+  /* ---------- 1. Hero: word-by-word fade-up ---------- */
+  (function () {
+    const h1 = document.getElementById('heroTitle');
+    const lines = h1.innerHTML.split(/<br\s*\/?>/i);
+    let delay = 0.15;
+    h1.innerHTML = lines.map(line =>
+      line.trim().split(/\s+/).map(word => {
+        const html = `<span class="word"><span style="--d:${delay.toFixed(2)}s">${word}</span></span>`;
+        delay += 0.11;
+        return html;
+      }).join(' ')
+    ).join('<br>');
+  })();
+
+  /* ---------- 2. Arc showreel: a true 3D ring ----------
+     6 rails x 2 cards = 12 tiles, evenly spaced 30deg apart around a cylinder.
+     Each rail is a diameter of the ring with a card pinned at each end, and the
+     cards sit tangent to it (rotateY +/-90deg) — that is what turns the ring into
+     an arch. Only the rotator moves; the browser does the perspective projection,
+     so the curve is geometrically correct and tiles can never overlap. */
+  (function () {
+    const wrap = document.getElementById('arcCarousel');
+    const clips = ['assets/arc-1.mp4', 'assets/arc-2.mp4', 'assets/arc-3.mp4', 'assets/arc-4.mp4',
+                   'assets/arc-5.mp4', 'assets/arc-6.mp4', 'assets/arc-7.mp4'];
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const RAIL_ANGLES = [30, 60, 90, 120, 150, 180];
+
+    const rotator = document.createElement('div');
+    rotator.className = 'arc-rotator';
+
+    let n = 0;
+    RAIL_ANGLES.forEach(angle => {
+      const rail = document.createElement('div');
+      rail.className = 'arc-rail';
+      rail.style.setProperty('--angle', angle + 'deg');
+      for (let k = 0; k < 2; k++) {
+        const card = document.createElement('div');
+        card.className = 'arc-card';
+        const v = document.createElement('video');
+        v.src = clips[n++ % clips.length];
+        v.muted = true; v.loop = true; v.playsInline = true; v.autoplay = true;
+        v.setAttribute('muted', ''); v.setAttribute('playsinline', '');
+        card.appendChild(v);
+        rail.appendChild(card);
+      }
+      rotator.appendChild(rail);
+    });
+    wrap.appendChild(rotator);
+
+    const cards = [...wrap.querySelectorAll('.arc-card')];
+
+    /* Size the ring to the viewport, keeping the reference's ratios (ring radius
+       2.5x card width, perspective 2.143x) so the arch keeps its shape.
+       Card width = W/4.5 is the threshold where the outermost tile still reaches
+       the frame edge at the worst rotation phase (tiles straddling 90deg), so the
+       band stays flush edge-to-edge through the whole cycle instead of opening a
+       gap as a tile swings past the camera. */
+    function size() {
+      const W = wrap.clientWidth;
+      const cw = Math.max(130, Math.min(500, W / 4.5));
+      const ch = cw * 400 / 280;                 /* the reference's card proportion */
+      wrap.style.setProperty('--arc-card-w', cw.toFixed(1) + 'px');
+      wrap.style.setProperty('--arc-card-h', ch.toFixed(1) + 'px');
+      wrap.style.setProperty('--arc-ring-r', (cw * 2.5).toFixed(1) + 'px');
+      wrap.style.setProperty('--arc-perspective', (cw * 2.143).toFixed(1) + 'px');
+      /* tall enough to hold the side tiles uncropped — they render larger than a
+         flat card because perspective scales them up as they come toward the camera */
+      wrap.style.setProperty('--arc-stage-h', Math.round(ch * 1.32) + 'px');
+    }
+
+    /* Pull the band up so the MIDDLE of the arch sits ~60px under the CTA.
+       Measured at rotation 0, where a tile sits dead centre on the far side of
+       the ring — a deterministic phase, so the offset is exact at any viewport. */
+    const GAP_TO_CTA = 60;
+
+    function alignBand() {
+      const section = wrap.closest('.arc-section');
+      const btn = document.querySelector('.hero .cta-wrap .btn-dark');
+      if (!section || !btn) return;
+
+      const prevRot = rotator.style.getPropertyValue('--arc-rot');
+      rotator.style.setProperty('--arc-rot', '0deg');
+      section.style.marginTop = '0px';                     /* measure natural position */
+
+      const W = document.documentElement.clientWidth;
+      const stageH = wrap.getBoundingClientRect().height;
+      const tiles = [...wrap.querySelectorAll('.arc-card')]
+        .map(c => c.getBoundingClientRect())
+        .filter(r => r.width > 2 && r.height < stageH * 2);
+
+      if (tiles.length) {
+        const mid = tiles.reduce((b, r) =>
+          Math.abs((r.left + r.right) / 2 - W / 2) < Math.abs((b.left + b.right) / 2 - W / 2) ? r : b);
+        const gap = mid.top - btn.getBoundingClientRect().bottom;
+        section.style.marginTop = Math.round(GAP_TO_CTA - gap) + 'px';
+      }
+      if (prevRot) rotator.style.setProperty('--arc-rot', prevRot);
+    }
+
+    function layout() { size(); alignBand(); }
+    layout();
+    addEventListener('resize', layout);
+    addEventListener('load', layout);
+
+    /* Continuous auto-rotation: 6 deg/sec = 60s per revolution. With 12 tiles
+       30deg apart that advances one card every 5s. Runs only while in view. */
+    const DEG_PER_SEC = 6;
+    let deg = 0, last = 0, running = false;
+
+    function frame(now) {
+      if (!running) return;
+      if (last) deg = (deg + (now - last) / 1000 * DEG_PER_SEC) % 360;
+      last = now;
+      rotator.style.setProperty('--arc-rot', deg.toFixed(3) + 'deg');
+      requestAnimationFrame(frame);
+    }
+
+    const playAll = () => cards.forEach(c => { const v = c.querySelector('video'); if (v) v.play().catch(() => {}); });
+    const pauseAll = () => cards.forEach(c => { const v = c.querySelector('video'); if (v) v.pause(); });
+
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting) {
+        playAll();
+        if (!running && !reduce) { running = true; last = 0; requestAnimationFrame(frame); }
+      } else {
+        running = false;
+        pauseAll();
+      }
+    }, { rootMargin: '100px' }).observe(wrap);
+  })();
+
+  /* ---------- 3. Services grid (video thumbs) ---------- */
+  const services = [
+    {
+      title: 'Build a Brand People Remember',
+      desc: 'Create a clear positioning, messaging, and visual identity that attracts your ideal audience and makes you the obvious choice.',
+      video: 'assets/svc-brand.mp4'
+    },
+    {
+      title: 'Content That Builds Trust Every Day',
+      desc: 'We create high-performing videos, carousels, posts, and newsletters designed to grow your audience and convert followers into clients.',
+      video: 'assets/svc-content.mp4'
+    },
+    {
+      title: 'Turn Attention Into Qualified Leads',
+      desc: 'Automated funnels, landing pages, and lead magnets that consistently bring new prospects into your pipeline.',
+      video: 'assets/svc-leads.mp4'
+    },
+    {
+      title: 'Automate Your Growth',
+      desc: 'Replace repetitive tasks with AI workflows that save time while increasing reach, engagement, and revenue.',
+      video: 'assets/svc-growth.mp4'
+    },
+    {
+      title: 'Turn Clients Into Loyal Fans',
+      desc: 'Deliver seamless onboarding, proactive communication, and exceptional support that builds lasting relationships, improves retention and drives more referrals.',
+      video: 'assets/svc-fans.mp4'
+    },
+    {
+      title: 'Make Smarter Business Decisions',
+      desc: 'Real-time dashboards and AI insights help you understand what’s working, what isn’t, and where to grow next.',
+      video: 'assets/svc-ai.mp4'
+    }
+  ];
+
+  (function () {
+    const grid = document.getElementById('servicesGrid');
+    grid.innerHTML = services.map((s, i) => `
+      <article class="service-card reveal" style="--d:${(i % 3) * 0.12}s">
+        <div class="thumb"><video src="${s.video}" autoplay muted loop playsinline preload="metadata"></video></div>
+        <div class="body">
+          <span class="arrow">&#8599;</span>
+          <h3>${s.title}</h3>
+          <p class="desc">${s.desc}</p>
+        </div>
+      </article>`).join('');
+  })();
+
+  /* ---------- 4. Clients marquee (grayscale video cards) ---------- */
+  const clients = [
+    { name: 'Clara Madsen', role: 'Wellness Coach',         video: 'assets/arc-1.mp4' },
+    { name: 'Thea Larsen', role: 'Celebrity Stylist',    video: 'assets/arc-2.mp4' },
+    { name: 'Paula Sánchez',  role: 'Relationship Coach', video: 'assets/arc-4.mp4' },
+    { name: 'Emma Wilson',  role: 'Fashion Coach',      video: 'assets/arc-6.mp4' },
+    { name: 'Victor Devereux',   role: 'Yoga & Meditation Coach',      video: 'assets/arc-3.mp4' }
+  ];
+
+  (function () {
+    const track = document.getElementById('marqueeTrack');
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const card = c => `
+      <div class="client-card">
+        <video src="${c.video}" autoplay muted loop playsinline preload="metadata"></video>
+        <div class="meta">
+          <div class="name">${c.name}</div>
+          <div class="role">${c.role}</div>
+        </div>
+      </div>`;
+    const set = clients.map(card).join('');
+
+    /* enough copies that the chain always covers the widest viewport with one
+       full set to spare — the loop can wrap with no gap on any screen */
+    let setWidth = 0;
+    function build() {
+      track.innerHTML = set;
+      setWidth = track.scrollWidth;
+      const copies = Math.max(2, Math.ceil((innerWidth + setWidth) / setWidth) + 1);
+      track.innerHTML = set.repeat(copies);
+    }
+    build();
+    let resizeT;
+    addEventListener('resize', () => { clearTimeout(resizeT); resizeT = setTimeout(build, 200); });
+
+    /* modular rAF drive: x wraps by exactly one set width -> mathematically
+       seamless infinite loop, cards stay connected forever */
+    const SPEED = reduce ? 12 : 55; /* px per second */
+    let x = 0, last = performance.now(), running = false;
+
+    function step(now) {
+      x = (x + (now - last) / 1000 * SPEED) % setWidth;
+      last = now;
+      track.style.transform = `translate3d(${-x}px, 0, 0)`;
+      if (running) requestAnimationFrame(step);
+    }
+
+    new IntersectionObserver(([e]) => {
+      const on = e.isIntersecting;
+      if (on && !running) { running = true; last = performance.now(); requestAnimationFrame(step); }
+      if (!on) running = false;
+    }, { rootMargin: '80px' }).observe(track);
+  })();
+
+  /* ---------- 5. Scroll reveal for every section ---------- */
+  (function () {
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); }
+      });
+    }, { threshold: 0.12 });
+    document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+  })();
+
+  /* ---------- 6. Count-up for the Real Results tiles ---------- */
+  (function () {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (!e.isIntersecting) return;
+        io.unobserve(e.target);
+        const el = e.target, end = +el.dataset.count, suffix = el.dataset.suffix;
+        const t0 = performance.now(), dur = 1400;
+        (function tick(now) {
+          const p = Math.min(1, (now - t0) / dur);
+          const eased = 1 - Math.pow(1 - p, 3);
+          el.textContent = Math.round(end * eased) + suffix;
+          if (p < 1) requestAnimationFrame(tick);
+        })(t0);
+      });
+    }, { threshold: 0.6 });
+    document.querySelectorAll('.stat-tile .num').forEach(el => io.observe(el));
+  })();
+
+  /* ---------- 7. Pause videos while off-screen (perf) ---------- */
+  (function () {
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        const v = e.target;
+        if (e.isIntersecting) { v.play().catch(() => {}); }
+        else v.pause();
+      });
+    }, { rootMargin: '120px' });
+    /* arc videos are managed by the arc's own observer; observe the rest here */
+    document.querySelectorAll('video').forEach(v => { if (!v.closest('.arc-card')) io.observe(v); });
+  })();
+
+  /* ---------- 8. Smooth inertia scrolling (desktop) ---------- */
+  (function () {
+    if (matchMedia('(pointer: coarse)').matches) return;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    let target = window.scrollY, current = target, lastT = performance.now();
+    const max = () => document.documentElement.scrollHeight - innerHeight;
+    const normalize = e => e.deltaMode === 1 ? e.deltaY * 16 : e.deltaMode === 2 ? e.deltaY * innerHeight : e.deltaY;
+
+    addEventListener('wheel', e => {
+      if (e.ctrlKey) return; /* pinch-zoom */
+      /* hand scrolling back to the browser while the lead modal is open */
+      if (document.body.classList.contains('lead-open')) return;
+      e.preventDefault();
+      target = Math.max(0, Math.min(max(), target + normalize(e)));
+    }, { passive: false });
+
+    /* stay in sync when scrolling happens by other means (anchors, keys, drag);
+       our own frame writes land within <1px of `current`, so they don't reset */
+    addEventListener('scroll', () => {
+      if (Math.abs(window.scrollY - current) > 1) target = current = window.scrollY;
+    });
+
+    /* one permanent loop — can never get stuck, survives rAF suspension */
+    (function loop(t) {
+      /* time-based exponential smoothing: identical feel at 30fps or 120fps */
+      const dt = Math.min(64, t - lastT) / 1000;
+      lastT = t;
+      if (current !== target) {
+        current += (target - current) * (1 - Math.exp(-9 * dt));
+        if (Math.abs(target - current) < 0.4) current = target;
+        /* behavior:'instant' — otherwise the CSS scroll-behavior:smooth animates
+           every frame's scrollTo and fights the lerp (rubber-band lag) */
+        window.scrollTo({ top: current, behavior: 'instant' });
+      }
+      requestAnimationFrame(loop);
+    })(performance.now());
+  })();
+
+  /* ---------- 9. Custom circle cursor with magnifying lens ---------- */
+  (function () {
+    if (!matchMedia('(pointer: fine)').matches) return;
+
+    const cursor = document.createElement('div');
+    cursor.className = 'cursor';
+    cursor.style.opacity = '0';
+    document.body.appendChild(cursor);
+
+    /* any element counts for the lens; text also gently magnifies */
+    const HOVERABLE = 'h1, h2, h3, h4, p, a, button, li, video, .arc-card, .service-card, .client-card, .stat-tile, .desc, .name, .role, .sub, .logo, .num, .label';
+    const TEXTY = new Set(['H1','H2','H3','H4','P','A','LI','SPAN']);
+    let zoomEl = null;
+
+    document.addEventListener('mousemove', e => {
+      cursor.style.left = e.clientX + 'px';
+      cursor.style.top  = e.clientY + 'px';
+      cursor.style.opacity = '1';
+
+      const target = e.target.closest(HOVERABLE);
+      const texty = target && TEXTY.has(target.tagName) && !target.closest('.btn-dark, .btn-light');
+      if ((texty ? target : null) !== zoomEl) {
+        if (zoomEl) zoomEl.classList.remove('text-zoom');
+        if (texty) target.classList.add('zoomable', 'text-zoom');
+        zoomEl = texty ? target : null;
+      }
+
+      cursor.classList.toggle('lens', !!target);
+      cursor.classList.toggle('tint', !!e.target.closest('.grad-zone'));
+    });
+
+    document.addEventListener('mouseleave', () => { cursor.style.opacity = '0'; });
+  })();
+
+  /* ---------- 10. Lead capture modal ----------
+     Every [data-booking-cta] on the page opens one shared form. Design notes:
+
+     - Jakob's Law   : behaves like every modal users already know — Esc, backdrop
+                       click and a visible X all close it; focus is trapped inside
+                       and returned to the button that opened it.
+     - Hick's Law    : four fields, one primary action. Nothing optional competes.
+     - Doherty       : submit feedback appears immediately; a short floor on the
+                       pending state stops the UI flickering on fast networks.
+     - Peak-End Rule : the confirmation is the memorable "end" — a drawn tick,
+                       ring pulse and haptic tap, the way a payment app confirms.
+     - No dark patterns: no countdowns, no fake scarcity, no guilt copy, and the
+                       form is always dismissible.
+
+     Where the data goes: EmailJS. IDs come from the three <meta> tags in <head>,
+     and the SDK is lazy-loaded the moment the modal opens — never at page load —
+     so it costs nothing on first paint. */
+  (function () {
+    const overlay = document.getElementById('leadOverlay');
+    const form = document.getElementById('leadForm');
+    if (!overlay || !form) return;
+
+    const formPanel = document.getElementById('leadFormPanel');
+    const okPanel = document.getElementById('leadSuccessPanel');
+    const submitBtn = document.getElementById('leadSubmit');
+    const closeBtn = document.getElementById('leadClose');
+    const doneBtn = document.getElementById('leadDone');
+    const live = document.getElementById('leadLive');
+    const modal = overlay.querySelector('.lead-modal');
+    const cursor = document.querySelector('.cursor');
+
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    /* ---- EmailJS config + lazy loader ---- */
+    const cfg = n => {
+      const m = document.querySelector(`meta[name="emailjs-${n}"]`);
+      return m && m.content ? m.content.trim() : '';
+    };
+    const EJS_SERVICE = cfg('service-id');
+    const EJS_TEMPLATE = cfg('template-id');
+    const EJS_KEY = cfg('public-key');
+    const EJS_SDK = 'https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js';
+
+    let ejsPromise = null;
+    function loadEmailJS() {
+      if (ejsPromise) return ejsPromise;
+      ejsPromise = new Promise((resolve, reject) => {
+        if (window.emailjs) return resolve(window.emailjs);
+        const s = document.createElement('script');
+        s.src = EJS_SDK;
+        s.async = true;
+        s.onload = () => {
+          try { window.emailjs.init({ publicKey: EJS_KEY }); } catch (_) {}
+          resolve(window.emailjs);
+        };
+        s.onerror = () => { ejsPromise = null; reject(new Error('EmailJS SDK failed to load')); };
+        document.head.appendChild(s);
+      });
+      return ejsPromise;
+    }
+
+    let lastTrigger = null;
+    let scrollLock = 0;
+
+    /* ---- validation: plain-language messages, checked on blur then live ---- */
+    const rules = {
+      full_name: v => !v.trim() ? 'Please enter your name.'
+                  : v.trim().length < 2 ? 'Please enter your full name.' : '',
+      email: v => !v.trim() ? 'Please enter your email address.'
+               : !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()) ? 'Please check your email address.' : '',
+      phone: v => !v.trim() ? 'Please enter your phone number.'
+               : v.replace(/[^\d]/g, '').length < 7 ? 'Please enter a valid phone number.' : '',
+      preferred_time: v => !v ? 'Please choose a date and time.' : ''
+    };
+
+    /* the slot field is a hidden input — errors and focus belong to its button */
+    const focusTargetOf = name => name === 'preferred_time'
+      ? document.getElementById('lfSlotBtn')
+      : fieldOf(name);
+
+    const fieldOf = name => form.elements[name];
+    const wrapOf = name => fieldOf(name).closest('.lead-field');
+    const errOf = name => wrapOf(name).querySelector('.lead-err');
+
+    function validate(name, show) {
+      const el = fieldOf(name);
+      const msg = rules[name](el.value);
+      if (show) {
+        wrapOf(name).classList.toggle('invalid', !!msg);
+        errOf(name).textContent = msg;
+        el.setAttribute('aria-invalid', msg ? 'true' : 'false');
+      }
+      return !msg;
+    }
+
+    /* A field is only ever flagged once the person has actually engaged with it,
+       or once they've tried to submit. Tabbing through an empty form must never
+       light it up red — that's the anxiety trigger we're avoiding. */
+    const touched = new Set();
+    let attempted = false;
+
+    Object.keys(rules).forEach(name => {
+      const el = fieldOf(name);
+      el.addEventListener('input', () => {
+        touched.add(name);
+        /* once flagged, re-check live so the error clears the moment it's fixed */
+        if (wrapOf(name).classList.contains('invalid')) validate(name, true);
+      });
+      el.addEventListener('change', () => {
+        touched.add(name);
+        if (attempted || el.value) validate(name, true);
+      });
+      /* check on blur only if they typed something — never on a pristine field */
+      el.addEventListener('blur', () => {
+        if (touched.has(name) || attempted) validate(name, true);
+      });
+    });
+
+    /* ---------- slot picker: calendar + iOS-style drum wheels ----------
+       No typing anywhere. Dates are tapped on a month grid; time and time zone
+       are drum wheels you drag or throw — momentum decays, then snaps to the
+       nearest row, with a light haptic tick as each row passes the rail. */
+
+    const picker = document.getElementById('leadPicker');
+    const slotBtn = document.getElementById('lfSlotBtn');
+    const slotText = document.getElementById('lfSlotText');
+    const slotInput = document.getElementById('lfTime');
+
+    /* --- reusable drum wheel --- */
+    const ITEM_H = 34;      /* must match .wheel-item height */
+    const DEG = 20;         /* degrees between rows on the cylinder */
+    const RADIUS = (ITEM_H / 2) / Math.tan((DEG / 2) * Math.PI / 180);
+
+    function Wheel(el, items, onChange) {
+      const list = el.querySelector('.wheel-list');
+      let pos = 0;            /* fractional index */
+      let raf = 0, vel = 0, dragging = false, lastY = 0, lastT = 0, lastTick = 0;
+
+      list.innerHTML = items.map((it, i) =>
+        `<li class="wheel-item" role="option" data-i="${i}">${it.label}</li>`).join('');
+      const nodes = [...list.children];
+
+      function render() {
+        nodes.forEach((n, i) => {
+          const off = i - pos;
+          const angle = off * DEG;
+          if (Math.abs(angle) > 88) { n.style.visibility = 'hidden'; return; }
+          n.style.visibility = '';
+          n.style.transform = `rotateX(${-angle}deg) translateZ(${RADIUS}px)`;
+          n.style.opacity = String(Math.max(0, 1 - Math.abs(off) * 0.26));
+          n.setAttribute('aria-selected', Math.round(pos) === i ? 'true' : 'false');
+        });
+        const idx = clampIdx(Math.round(pos));
+        if (idx !== lastTick) {
+          lastTick = idx;
+          if (!reduce && navigator.vibrate) { try { navigator.vibrate(6); } catch (_) {} }
+          onChange && onChange(items[idx], idx);
+        }
+      }
+      const clampIdx = i => Math.max(0, Math.min(items.length - 1, i));
+
+      function settle() {
+        cancelAnimationFrame(raf);
+        const target = clampIdx(Math.round(pos));
+        const step = () => {
+          pos += (target - pos) * 0.22;
+          if (Math.abs(target - pos) < 0.001) { pos = target; render(); return; }
+          render();
+          raf = requestAnimationFrame(step);
+        };
+        reduce ? (pos = target, render()) : (raf = requestAnimationFrame(step));
+      }
+
+      /* throw: decay the flick velocity, then snap */
+      function glide() {
+        vel *= 0.94;
+        pos += vel;
+        if (pos < -0.4) { pos = -0.4; vel = 0; }
+        if (pos > items.length - 0.6) { pos = items.length - 0.6; vel = 0; }
+        render();
+        if (Math.abs(vel) > 0.002) raf = requestAnimationFrame(glide);
+        else settle();
+      }
+
+      el.addEventListener('pointerdown', e => {
+        dragging = true; vel = 0; lastY = e.clientY; lastT = performance.now();
+        cancelAnimationFrame(raf);
+        el.setPointerCapture(e.pointerId);
+      });
+      el.addEventListener('pointermove', e => {
+        if (!dragging) return;
+        const now = performance.now();
+        const dy = e.clientY - lastY;
+        const dt = Math.max(1, now - lastT);
+        pos -= dy / ITEM_H;
+        vel = -(dy / ITEM_H) / dt * 16;      /* index per frame */
+        lastY = e.clientY; lastT = now;
+        render();
+      });
+      const release = e => {
+        if (!dragging) return;
+        dragging = false;
+        try { el.releasePointerCapture(e.pointerId); } catch (_) {}
+        Math.abs(vel) > 0.02 ? glide() : settle();
+      };
+      el.addEventListener('pointerup', release);
+      el.addEventListener('pointercancel', release);
+
+      /* keyboard parity — the wheel must not be mouse-only */
+      el.addEventListener('keydown', e => {
+        if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+        e.preventDefault();
+        pos = clampIdx(Math.round(pos) + (e.key === 'ArrowDown' ? 1 : -1));
+        render();
+      });
+
+      render();
+      return {
+        get index() { return clampIdx(Math.round(pos)); },
+        get value() { return items[clampIdx(Math.round(pos))]; },
+        set(i) { pos = clampIdx(i); render(); },
+        replace(next) {
+          items = next;
+          list.innerHTML = items.map((it, i) =>
+            `<li class="wheel-item" role="option" data-i="${i}">${it.label}</li>`).join('');
+          nodes.length = 0; nodes.push(...list.children);
+          pos = clampIdx(pos); lastTick = -1; render();
+        }
+      };
+    }
+
+    /* --- data --- */
+    const TIMES = (() => {
+      const out = [];
+      for (let m = 9 * 60; m <= 19 * 60 + 30; m += 30) {
+        const h = Math.floor(m / 60), mi = m % 60;
+        const h12 = h % 12 === 0 ? 12 : h % 12;
+        out.push({
+          label: `${h12}:${String(mi).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`,
+          h, m: mi
+        });
+      }
+      return out;
+    })();
+
+    const detectedTz = (() => {
+      try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'; }
+      catch (_) { return 'UTC'; }
+    })();
+
+    const TZS = (() => {
+      const base = ['Asia/Kolkata', 'Asia/Dubai', 'Asia/Singapore', 'Asia/Tokyo',
+        'Australia/Sydney', 'Europe/London', 'Europe/Berlin', 'Europe/Lisbon',
+        'America/New_York', 'America/Chicago', 'America/Denver', 'America/Los_Angeles',
+        'America/Sao_Paulo', 'Africa/Johannesburg', 'UTC'];
+      if (!base.includes(detectedTz)) base.unshift(detectedTz);
+      /* label each zone with its live GMT offset so the choice is unambiguous */
+      return base.map(tz => {
+        let off = '';
+        try {
+          off = new Intl.DateTimeFormat('en-US', { timeZone: tz, timeZoneName: 'shortOffset' })
+            .formatToParts(new Date()).find(p => p.type === 'timeZoneName').value;
+        } catch (_) {}
+        const city = tz.split('/').pop().replace(/_/g, ' ');
+        return { tz, label: off ? `${city} · ${off}` : city };
+      });
+    })();
+
+    /* --- state --- */
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    let viewYear = today.getFullYear(), viewMonth = today.getMonth();
+    let chosenDate = null;
+    let timeWheel = null, tzWheel = null;
+
+    const grid = document.getElementById('pkGrid');
+    const monthLbl = document.getElementById('pkMonth');
+    const prevBtn = document.getElementById('pkPrev');
+    const nextBtn = document.getElementById('pkNext');
+
+    const MONTHS = ['January','February','March','April','May','June',
+                    'July','August','September','October','November','December'];
+
+    function sameDay(a, b) {
+      return a && b && a.getFullYear() === b.getFullYear()
+        && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+    }
+
+    function renderCalendar() {
+      monthLbl.textContent = `${MONTHS[viewMonth]} ${viewYear}`;
+      /* never offer a month entirely in the past */
+      prevBtn.disabled = viewYear === today.getFullYear() && viewMonth === today.getMonth();
+
+      const firstDow = new Date(viewYear, viewMonth, 1).getDay();
+      const days = new Date(viewYear, viewMonth + 1, 0).getDate();
+      let html = '';
+      for (let i = 0; i < firstDow; i++) html += '<span class="cal-day blank"></span>';
+      for (let d = 1; d <= days; d++) {
+        const date = new Date(viewYear, viewMonth, d);
+        const past = date < today;
+        const cls = ['cal-day'];
+        if (sameDay(date, today)) cls.push('today');
+        if (sameDay(date, chosenDate)) cls.push('sel');
+        html += `<button type="button" class="${cls.join(' ')}" data-d="${d}" role="gridcell"
+                   ${past ? 'disabled' : ''}
+                   aria-label="${MONTHS[viewMonth]} ${d}, ${viewYear}"
+                   aria-pressed="${sameDay(date, chosenDate)}">${d}</button>`;
+      }
+      grid.innerHTML = html;
+    }
+
+    grid.addEventListener('click', e => {
+      const b = e.target.closest('.cal-day[data-d]');
+      if (!b || b.disabled) return;
+      chosenDate = new Date(viewYear, viewMonth, +b.dataset.d);
+      renderCalendar();
+    });
+    prevBtn.addEventListener('click', () => {
+      if (--viewMonth < 0) { viewMonth = 11; viewYear--; }
+      renderCalendar();
+    });
+    nextBtn.addEventListener('click', () => {
+      if (++viewMonth > 11) { viewMonth = 0; viewYear++; }
+      renderCalendar();
+    });
+
+    /* --- open / close the picker --- */
+    function openPicker() {
+      formPanel.hidden = true;          /* swap, don't overlay */
+      picker.hidden = false;
+      requestAnimationFrame(() => picker.classList.add('in'));
+
+      if (!timeWheel) {
+        timeWheel = Wheel(document.getElementById('pkTimeWheel'), TIMES);
+        tzWheel = Wheel(document.getElementById('pkTzWheel'), TZS);
+        const i = TZS.findIndex(t => t.tz === detectedTz);
+        tzWheel.set(i < 0 ? 0 : i);
+        timeWheel.set(2);                       /* a sensible 10:00 AM default */
+      }
+      if (!chosenDate) { chosenDate = new Date(today); }
+      viewYear = chosenDate.getFullYear(); viewMonth = chosenDate.getMonth();
+      renderCalendar();
+      setTimeout(() => document.getElementById('pkBack').focus(), reduce ? 0 : 200);
+    }
+
+    function closePicker(focusBack) {
+      picker.classList.remove('in');
+      const done = () => {
+        picker.hidden = true;
+        formPanel.hidden = false;
+        if (focusBack) slotBtn.focus();
+      };
+      reduce ? done() : setTimeout(done, 260);
+    }
+
+    slotBtn.addEventListener('click', openPicker);
+    document.getElementById('pkBack').addEventListener('click', () => closePicker(true));
+
+    document.getElementById('pkConfirm').addEventListener('click', () => {
+      const t = timeWheel.value, z = tzWheel.value;
+      const d = new Date(chosenDate); d.setHours(t.h, t.m, 0, 0);
+
+      const pretty = d.toLocaleDateString('en-US',
+        { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+      slotText.textContent = `${pretty} · ${t.label} · ${z.label.split(' · ')[0]}`;
+      slotBtn.classList.add('filled');
+
+      /* what the backend receives */
+      slotInput.value = `${pretty} at ${t.label} (${z.tz})`;
+      slotInput.dataset.iso = d.toISOString();
+      slotInput.dataset.tz = z.tz;
+
+      touched.add('preferred_time');
+      validate('preferred_time', true);
+      closePicker(true);
+    });
+
+    /* Esc inside the picker steps back to the form rather than nuking the modal */
+    picker.addEventListener('keydown', e => {
+      if (e.key === 'Escape') { e.stopPropagation(); closePicker(true); }
+    });
+
+    /* ---- open / close ---- */
+    const FOCUSABLE = 'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
+
+    function open(trigger) {
+      lastTrigger = trigger || null;
+      /* fetch the SDK now, while they're still filling the form, so submitting
+         feels instant — and a network hiccup surfaces before they hit send */
+      loadEmailJS().catch(() => {});
+      overlay.hidden = false;
+      /* lock the page behind without shifting layout */
+      scrollLock = window.scrollY;
+      const sbw = window.innerWidth - document.documentElement.clientWidth;
+      document.body.classList.add('lead-open');
+      document.body.style.overflow = 'hidden';
+      if (sbw > 0) document.body.style.paddingRight = sbw + 'px';
+      if (cursor) cursor.style.display = 'none';   /* restore the native pointer */
+
+      requestAnimationFrame(() => overlay.classList.add('open'));
+      /* focus the first field, but not on touch — avoids the keyboard leaping up */
+      setTimeout(() => {
+        if (matchMedia('(pointer: fine)').matches) fieldOf('full_name').focus();
+        else modal.setAttribute('tabindex', '-1'), modal.focus();
+      }, reduce ? 0 : 260);
+    }
+
+    function close() {
+      overlay.classList.remove('open');
+      const done = () => {
+        overlay.hidden = true;
+        document.body.classList.remove('lead-open');
+        document.body.style.overflow = '';
+        document.body.style.paddingRight = '';
+        if (cursor) cursor.style.display = '';
+        reset();
+        if (lastTrigger) lastTrigger.focus();   /* return focus where it came from */
+      };
+      reduce ? done() : setTimeout(done, 300);
+    }
+
+    function reset() {
+      form.reset();
+      touched.clear();
+      attempted = false;
+      Object.keys(rules).forEach(name => {
+        wrapOf(name).classList.remove('invalid');
+        errOf(name).textContent = '';
+        fieldOf(name).removeAttribute('aria-invalid');
+      });
+      /* clear the chosen slot back to its empty state */
+      slotText.textContent = 'Select a date & time';
+      slotBtn.classList.remove('filled');
+      delete slotInput.dataset.iso;
+      delete slotInput.dataset.tz;
+      chosenDate = null;
+      viewYear = today.getFullYear(); viewMonth = today.getMonth();
+      /* send the wheels back to their defaults too, so a reopened form is
+         genuinely fresh rather than half-remembering the last attempt */
+      if (timeWheel) {
+        timeWheel.set(2);
+        const tzi = TZS.findIndex(t => t.tz === detectedTz);
+        tzWheel.set(tzi < 0 ? 0 : tzi);
+      }
+      picker.hidden = true;
+      picker.classList.remove('in');
+      formPanel.hidden = false;   /* picker swaps the form out — put it back */
+
+      okPanel.hidden = true;
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Book Your Slot';
+      if (live) live.textContent = '';
+    }
+
+    /* ---- submit ---- */
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+
+      attempted = true;
+      const names = Object.keys(rules);
+      const bad = names.filter(n => !validate(n, true));
+      if (bad.length) {
+        const first = focusTargetOf(bad[0]);
+        first.focus();
+        first.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' });
+        if (live) live.textContent = 'Please check the highlighted fields.';
+        return;
+      }
+
+      const slot = fieldOf('preferred_time');
+      const name = fieldOf('full_name').value.trim();
+      const mail = fieldOf('email').value.trim();
+      const tel = fieldOf('phone').value.trim();
+
+      /* Template variables. The four canonical names match the form schema;
+         the rest are common EmailJS aliases so the template works whichever
+         placeholder names it happens to use. reply_to makes hitting "Reply"
+         in your inbox go straight back to the customer. */
+      const params = {
+        full_name: name,
+        email: mail,
+        phone: tel,
+        preferred_time: slot.value,
+        preferred_datetime_iso: slot.dataset.iso || '',
+        timezone: slot.dataset.tz || '',
+        /* aliases */
+        name: name,
+        from_name: name,
+        user_name: name,
+        user_email: mail,
+        reply_to: mail,
+        user_phone: tel,
+        message: `${name} requested a call on ${slot.value}. Phone: ${tel}. Email: ${mail}.`
+      };
+
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '<span class="lead-spinner" aria-hidden="true"></span>Sending…';
+
+      /* a short floor keeps the state change legible instead of flashing past */
+      const settle = new Promise(r => setTimeout(r, 420));
+      try {
+        if (!EJS_SERVICE || !EJS_TEMPLATE || !EJS_KEY) {
+          throw new Error('EmailJS meta tags are missing or empty');
+        }
+        const emailjs = await loadEmailJS();
+        await emailjs.send(EJS_SERVICE, EJS_TEMPLATE, params, { publicKey: EJS_KEY });
+        await settle;
+        showSuccess();
+      } catch (err) {
+        await settle;
+        console.error('[lead form] submit failed:', err);
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Try again';
+        errOf('email').textContent = 'We couldn’t send that just now. Please try again, or email team@ottrica.com.';
+        if (live) live.textContent = 'Submission failed. Please try again.';
+      }
+    });
+
+    function showSuccess() {
+      formPanel.hidden = true;
+      okPanel.hidden = false;
+      /* restart the tick/ring animations on every open */
+      okPanel.querySelectorAll('.lead-check, .ck-circle, .ck-check, h2, p, .lead-done')
+        .forEach(el => { el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; });
+      /* the physical half of the confirmation — a single soft tap */
+      if (!reduce && navigator.vibrate) { try { navigator.vibrate(38); } catch (_) {} }
+      if (live) live.textContent = 'Your contact details are submitted. Our team will connect with you shortly.';
+      setTimeout(() => doneBtn.focus(), reduce ? 0 : 780);
+    }
+
+    /* ---- wiring ---- */
+    document.querySelectorAll('[data-booking-cta]').forEach(btn => {
+      btn.addEventListener('click', e => { e.preventDefault(); open(btn); });
+    });
+
+    closeBtn.addEventListener('click', close);
+    doneBtn.addEventListener('click', close);
+    overlay.addEventListener('mousedown', e => { if (e.target === overlay) close(); });
+
+    document.addEventListener('keydown', e => {
+      if (overlay.hidden) return;
+      if (e.key === 'Escape') { e.preventDefault(); close(); return; }
+      if (e.key !== 'Tab') return;
+      /* focus trap */
+      const items = [...modal.querySelectorAll(FOCUSABLE)].filter(el => el.offsetParent !== null && !el.disabled);
+      if (!items.length) return;
+      const first = items[0], last = items[items.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    });
+  })();
+</script>
+
+</body>
+</html>
